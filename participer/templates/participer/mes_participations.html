@@ -1,0 +1,348 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}Mes participations{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  
+    <div class="page-header">
+        <h1 class="page-title">Mes participations</h1>
+        {% if participations %}
+        <div class="header-stats">
+            <span class="stats-badge">
+                <i class="bi bi-calendar-check me-1"></i>
+                {{ participations|length }} participation{{ participations|length|pluralize:"s" }}
+            </span>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if participations %}
+    <div class="row">
+        {% for p in participations %}
+        <div class="col-xl-4 col-lg-6 col-md-6 mb-4">
+            <div class="event-card">
+     
+                <div class="event-card-header" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                    <div class="event-date-badge">
+                        <div class="event-day">{{ p.event.date|date:"d" }}</div>
+                        <div class="event-month">{{ p.event.date|date:"M" }}</div>
+                    </div>
+                    <h5 class="event-title">{{ p.event.title|truncatechars:50 }}</h5>
+                </div>
+                
+          
+                <div class="event-card-body">
+                    <p class="event-description">{{ p.event.description|truncatechars:120 }}</p>
+                    
+                    <div class="event-details">
+                        <div class="detail-item">
+                            <i class="bi bi-geo-alt"></i>
+                            <span>{{ p.event.location|truncatechars:30 }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="bi bi-clock"></i>
+                            <span>{{ p.event.date|date:"H:i" }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="bi bi-calendar-event"></i>
+                            <span>Participé le {{ p.date_participation|date:"d/m/Y" }}</span>
+                        </div>
+                    </div>
+                    
+                
+                    <div class="participation-status">
+                        <span class="status-badge status-{{ p.status|lower }}">
+                            <i class="bi 
+                                {% if p.status == 'confirmed' %}bi-check-circle
+                                {% elif p.status == 'pending' %}bi-clock
+                                {% elif p.status == 'cancelled' %}bi-x-circle
+                                {% endif %} me-1"></i>
+                            {{ p.status|title }}
+                        </span>
+                    </div>
+                </div>
+                
+     
+                <div class="event-card-footer">
+                    {% if p.status == 'confirmed' %}
+                    <button class="btn btn-primary w-100" onclick="showEventDetails('{{ p.event.id }}')">
+                        <i class="bi bi-eye me-2"></i>Voir les détails
+                    </button>
+                    {% elif p.status == 'pending' %}
+                    <button class="btn btn-warning w-100">
+                        <i class="bi bi-clock me-2"></i>En attente de confirmation
+                    </button>
+                    {% elif p.status == 'cancelled' %}
+                    <button class="btn btn-secondary w-100">
+                        <i class="bi bi-info-circle me-2"></i>Participation annulée
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% else %}
+ 
+    <div class="empty-state">
+        <div class="empty-icon">
+            <i class="bi bi-calendar-x" style="font-size: 4rem; color: #cbd5e1;"></i>
+        </div>
+        <h3 class="mt-4">Aucune participation</h3>
+        <p class="text-muted mb-4">Vous n'avez encore participé à aucun événement</p>
+        <a href="{% url 'user_dashboard' %}" class="btn btn-primary">
+            <i class="bi bi-calendar-event me-2"></i>Voir les événements disponibles
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .page-title {
+        color: #1f2937;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    
+    .header-stats {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .stats-badge {
+        background: linear-gradient(135deg, #10b981, #34d399);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+    }
+    
+
+    .event-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e5e7eb;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    .event-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+    }
+    
+    .event-card-header {
+        padding: 1.5rem;
+        color: white;
+        position: relative;
+        min-height: 80px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    
+    .event-date-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        padding: 0.5rem;
+        text-align: center;
+        min-width: 50px;
+        backdrop-filter: blur(10px);
+    }
+    
+    .event-day {
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+    
+    .event-month {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .event-title {
+        font-weight: 600;
+        margin: 0;
+        margin-top: 1rem;
+        font-size: 1.1rem;
+    }
+    
+    .event-card-body {
+        padding: 1.5rem;
+    }
+    
+    .event-description {
+        color: #4b5563;
+        font-size: 0.95rem;
+        margin-bottom: 1.5rem;
+        line-height: 1.5;
+    }
+    
+    .event-details {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .detail-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 0.9rem;
+        color: #6b7280;
+    }
+    
+    .detail-item i {
+        color: #667eea;
+        font-size: 1rem;
+        width: 16px;
+    }
+    
+    .participation-status {
+        margin-top: 1rem;
+    }
+    
+    .status-badge {
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+    }
+    
+    .status-confirmed {
+        background-color: #d1fae5;
+        color: #10b981;
+        border: 1px solid #a7f3d0;
+    }
+    
+    .status-pending {
+        background-color: #fef3c7;
+        color: #f59e0b;
+        border: 1px solid #fde68a;
+    }
+    
+    .status-cancelled {
+        background-color: #fee2e2;
+        color: #ef4444;
+        border: 1px solid #fecaca;
+    }
+    
+   
+    
+    .btn-primary {
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        border: none;
+        padding: 0.6rem 1.5rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-warning {
+        background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        border: none;
+        color: white;
+    }
+    
+
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 1rem;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e5e7eb;
+    }
+    
+    .empty-icon {
+        margin-bottom: 1.5rem;
+    }
+
+    .modal-content {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .modal-header {
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        color: white;
+        border-radius: 12px 12px 0 0;
+        padding: 1.25rem 1.5rem;
+        border: none;
+    }
+
+    @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        
+    }
+</style>
+
+<script>
+
+
+
+document.addEventListener('DOMContentLoaded', function() {
+
+    const eventCards = document.querySelectorAll('.event-card');
+    eventCards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+        card.style.animation = 'fadeInUp 0.5s ease-out forwards';
+        card.style.opacity = '0';
+    });
+    
+
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    `;
+    document.head.appendChild(style);
+});
+</script>
+{% endblock %}

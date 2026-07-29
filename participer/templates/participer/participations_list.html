@@ -1,0 +1,420 @@
+{% extends "dashboard/admin_dashboard.html" %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="page-header">
+        <h1 class="page-title">Gestion des participations</h1>
+    </div>
+
+    <div class="participations-table-container">
+        {% if participations %}
+            <div class="table-responsive">
+                <table class="participations-table">
+                    <thead>
+                        <tr>
+                            <th>Utilisateur</th>
+                            <th>Événement</th>
+                            <th>Date de participation</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in participations %}
+                        <tr>
+                            <td>
+                                <div class="user-info">
+                                    <div class="user-avatar">
+                                        {{ p.user.username|first|upper }}
+                                    </div>
+                                    <div class="user-details">
+                                        <div class="user-name">{{ p.user.username }}</div>
+                                        <div class="user-email">{{ p.user.email|truncatechars:20 }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="event-info">
+                                    <div class="event-title">{{ p.event.title|truncatechars:30 }}</div>
+                                    <div class="event-date">
+                                        <i class="bi bi-calendar-event me-1"></i>
+                                        {{ p.event.date|date:"d/m/Y H:i" }}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="date-cell">
+                                    {{ p.date_participation|date:"d/m/Y" }}
+                                    <div class="time">{{ p.date_participation|date:"H:i" }}</div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ p.status|lower }}">
+                                    <i class="bi 
+                                        {% if p.status == 'confirmed' %}bi-check-circle
+                                        {% elif p.status == 'pending' %}bi-clock
+                                        {% elif p.status == 'cancelled' %}bi-x-circle
+                                        {% endif %} me-1"></i>
+                                    {{ p.status|title }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="actions-cell">
+                                    {% if p.status != 'cancelled' %}
+                                    <button type="button" class="action-btn btn-cancel" 
+                                            data-bs-toggle="modal" data-bs-target="#cancelModal{{ p.id }}"
+                                            title="Annuler la participation">
+                                        <i class="bi bi-x-circle"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+      
+            {% if page_obj and page_obj.has_other_pages %}
+            <div class="pagination-container mt-4">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                        
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="bi bi-people" style="font-size: 4rem; color: #cbd5e1;"></i>
+                </div>
+                <h4 class="mt-3">Aucune participation</h4>
+                <p class="text-muted">Aucun utilisateur n'a encore participé à un événement</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+
+{% if participations %}
+    {% for p in participations %}
+        {% if p.status != 'cancelled' %}
+        <div class="modal fade" id="cancelModal{{ p.id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="bi bi-x-circle text-danger me-2"></i>
+                            Annuler la participation
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            Cette action est irréversible
+                        </div>
+                        <p>Êtes-vous sûr de vouloir annuler la participation de :</p>
+                        <div class="card border-light mb-3">
+                            <div class="card-body">
+                                <h6 class="mb-2">{{ p.user.username }}</h6>
+                                <p class="mb-1 text-muted">Événement : {{ p.event.title }}</p>
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar-event me-1"></i>
+                                    {{ p.event.date|date:"d/m/Y H:i" }}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="reason{{ p.id }}" class="form-label">Raison (optionnelle)</label>
+                            <textarea class="form-control" id="reason{{ p.id }}" 
+                                      rows="2" placeholder="Pourquoi annuler cette participation ?"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                            <i class="bi bi-x me-1"></i>Retour
+                        </button>
+                        <a href="{% url 'cancel_participation' p.id %}" 
+                           class="btn btn-danger"
+                           onclick="return confirmCancellation('{{ p.id }}')">
+                            <i class="bi bi-check me-1"></i>Oui, annuler
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+<style>
+     .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .page-title {
+        color: #1f2937;
+        font-weight: 600;
+        margin: 0;
+    }
+    
+  
+    .participations-table-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        padding: 1.5rem;
+        border: 1px solid #e5e7eb;
+    }
+    
+    .participations-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .participations-table thead {
+        background: linear-gradient(90deg, #667eea, #764ba2);
+    }
+    
+    .participations-table th {
+        color: white;
+        font-weight: 500;
+        padding: 1rem 1.25rem;
+        text-align: left;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    
+    .participations-table tbody tr {
+        border-bottom: 1px solid #f3f4f6;
+        transition: background-color 0.2s ease;
+    }
+    
+    .participations-table tbody tr:hover {
+        background-color: #f9fafb;
+    }
+    
+    .participations-table td {
+        padding: 1rem 1.25rem;
+        vertical-align: middle;
+    }
+    
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    
+    .user-details {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .user-name {
+        font-weight: 500;
+        color: #1f2937;
+    }
+    
+    .user-email {
+        font-size: 0.8rem;
+        color: #6b7280;
+    }
+    
+    .event-info {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .event-title {
+        font-weight: 500;
+        color: #1f2937;
+        margin-bottom: 0.25rem;
+    }
+    
+    .event-date {
+        font-size: 0.8rem;
+        color: #6b7280;
+        display: flex;
+        align-items: center;
+    }
+    
+    .date-cell {
+        color: #4b5563;
+    }
+    
+    .time {
+        font-size: 0.8rem;
+        color: #6b7280;
+        margin-top: 0.25rem;
+    }
+    
+
+    .status-badge {
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+    }
+    
+    .status-confirmed {
+        background-color: #d1fae5;
+        color: #10b981;
+        border: 1px solid #a7f3d0;
+    }
+    
+    .status-pending {
+        background-color: #fef3c7;
+        color: #f59e0b;
+        border: 1px solid #fde68a;
+    }
+    
+    .status-cancelled {
+        background-color: #fee2e2;
+        color: #ef4444;
+        border: 1px solid #fecaca;
+    }
+    
+
+    .actions-cell {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+    
+    .action-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        color: white;
+    }
+    
+    .btn-cancel {
+        background-color: #ef4444;
+    }
+    
+    .btn-cancel:hover {
+        background-color: #dc2626;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(239, 68, 68, 0.2);
+    }
+    
+
+    .pagination-container .page-link {
+        color: #667eea;
+        border: 1px solid #e5e7eb;
+        margin: 0 3px;
+        border-radius: 6px;
+    }
+    
+    .pagination-container .page-item.active .page-link {
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        border-color: #667eea;
+        color: white;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #6b7280;
+    }
+    
+    .empty-icon {
+        margin-bottom: 1rem;
+    }
+    
+ 
+    @media (max-width: 768px) {
+        .participations-table-container {
+            overflow-x: auto;
+        }
+        
+        .participations-table {
+            min-width: 800px;
+        }
+        
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+    }
+</style>
+
+<script>
+function confirmCancellation(participationId) {
+    const reason = document.getElementById('reason' + participationId);
+    if (reason && reason.value) {
+        localStorage.setItem('cancel_reason_' + participationId, reason.value);
+    }
+    return true;
+}
+
+
+document.addEventListener('DOMContentLoaded', function() {
+
+    if (typeof bootstrap !== 'undefined') {
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"], [title]'));
+        tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+            new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    }
+});
+</script>
+{% endblock %}

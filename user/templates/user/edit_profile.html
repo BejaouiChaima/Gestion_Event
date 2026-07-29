@@ -1,0 +1,132 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}Modifier Profil{% endblock %}
+
+{% block content %}
+
+<h2 class="text-center mb-4">Modifier mon profil</h2>
+
+<div class="profile-card shadow-lg p-4">
+
+    <form method="post">
+        {% csrf_token %}
+
+    
+        <div class="row mb-3">
+            <div class="col">
+                <label class="form-label">{{ user_form.first_name.label }}</label>
+                {{ user_form.first_name }}
+                {% if user_form.first_name.errors %}
+                    <div class="text-danger small">{{ user_form.first_name.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="col">
+                <label class="form-label">{{ user_form.last_name.label }}</label>
+                {{ user_form.last_name }}
+                {% if user_form.last_name.errors %}
+                    <div class="text-danger small">{{ user_form.last_name.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+
+        <div class="row mb-3">
+            <div class="col">
+                <label class="form-label">{{ user_form.email.label }}</label>
+                {{ user_form.email }}
+                {% if user_form.email.errors %}
+                    <div class="text-danger small">{{ user_form.email.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="col">
+                <label class="form-label">{{ profile_form.telephone.label }}</label>
+                {{ profile_form.telephone }}
+                {% if profile_form.telephone.errors %}
+                    <div class="text-danger small">{{ profile_form.telephone.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+      
+        <h5 class="mt-3">Modifier le mot de passe</h5>
+
+        <div class="mb-2">
+            <label class="form-label">Mot de passe actuel</label>
+            <input type="password" name="current_password" class="form-control">
+        </div>
+
+        <div class="row mb-3">
+            <div class="col">
+                <label class="form-label">Nouveau mot de passe</label>
+                <input type="password" name="new_password1" class="form-control">
+            </div>
+            <div class="col">
+                <label class="form-label">Confirmer le nouveau mot de passe</label>
+                <input type="password" name="new_password2" class="form-control">
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 mt-3">Enregistrer</button>
+
+    </form>
+</div>
+
+
+<style>
+
+.profile-card {
+    max-width: 900px;     
+    margin: auto;         
+    background: rgba(243, 246, 248, 0.959);
+    border-radius: 15px;
+
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    border: 1px solid #f0f0f0;
+}
+
+
+.profile-card input,
+.profile-card select,
+.profile-card textarea {
+    max-width: 95%;
+}
+
+
+input, select, textarea {
+    display: block;
+    width: 100%;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.95rem;
+    color: #495057;
+    background-color: #fff;
+    border: 1px solid #ced4da;
+    border-radius: 0.45rem;
+    box-sizing: border-box;
+}
+
+input:focus {
+    border-color: #5b6dfa;
+    box-shadow: 0 0 0 0.15rem rgba(91, 109, 250, 0.25);
+}
+
+
+h2 {
+    font-weight: 600;
+}
+
+
+button[type="submit"] {
+    padding: 10px;
+    font-size: 1.05rem;
+     border-radius: 8px;     
+    display: block;      
+    margin: 20px auto 0 auto; 
+    max-width:250px; 
+ 
+}
+
+</style>
+
+{% endblock %}

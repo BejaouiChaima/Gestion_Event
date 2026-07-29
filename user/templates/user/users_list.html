@@ -1,0 +1,597 @@
+{% extends "dashboard/admin_dashboard.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- En-tête de page -->
+    <div class="page-header">
+        <h1 class="page-title">Gestion des utilisateurs</h1>
+        <button class="btn-add-user" data-bs-toggle="modal" data-bs-target="#addUserModal">
+            <i class="bi bi-person-plus me-2"></i>Ajouter utilisateur
+        </button>
+    </div>
+
+ 
+
+    <!-- Table des utilisateurs -->
+    <div class="users-table-container">
+        {% if users %}
+            <div class="table-responsive">
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Prénom</th>
+                            <th>Nom</th>
+                            <th>Email</th>
+                            <th>Téléphone</th>
+                            <th>Rôle</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>
+                                <div class="user-info">
+                                    <div class="user-avatar">
+                                        {{ user.username|first|upper }}
+                                    </div>
+                                    <div class="user-details">
+                                        <div class="user-name">{{ user.username }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ user.first_name|default:"-" }}</td>
+                            <td>{{ user.last_name|default:"-" }}</td>
+                            <td>
+                                <div class="email-cell">
+                                    <i class="bi bi-envelope me-1"></i>
+                                    {{ user.email|default:"Non spécifié" }}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="phone-cell">
+                                    <i class="bi bi-telephone me-1"></i>
+                                    {{ user.profile.telephone|default:"-" }}
+                                </div>
+                            </td>
+                            <td>
+                                <span class="role-badge {% if user.is_staff %}role-admin{% else %}role-user{% endif %}">
+                                    {% if user.is_staff %}
+                                        <i class="bi bi-shield-check me-1"></i>Admin
+                                    {% else %}
+                                        <i class="bi bi-person me-1"></i>User
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="actions-cell">
+                                    <button type="button" class="icon-btn icon-edit"
+                                            data-bs-toggle="modal" data-bs-target="#editModal{{ user.id }}"
+                                            title="Modifier l'utilisateur">
+                                      
+                                    </button>
+                                    
+                                    {% if user.id != request.user.id %}
+                                    <button type="button" class="icon-btn icon-delete"
+                                            data-bs-toggle="modal" data-bs-target="#deleteModal{{ user.id }}"
+                                            title="Supprimer l'utilisateur">
+                                       
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="bi bi-people" style="font-size: 4rem; color: #cbd5e1;"></i>
+                </div>
+                <h4 class="mt-3">Aucun utilisateur</h4>
+                <p class="text-muted">Commencez par créer votre premier utilisateur</p>
+                <button class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                    <i class="bi bi-person-plus me-2"></i>Ajouter utilisateur
+                </button>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal Ajouter Utilisateur -->
+<div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="{% url 'add_user' %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-person-plus me-2"></i>
+                        Ajouter un utilisateur
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Nom d'utilisateur *</label>
+                                <input type="text" name="username" class="form-control" placeholder="ex: jdoe" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" name="email" class="form-control" placeholder="ex: jdoe@email.com">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Prénom</label>
+                                <input type="text" name="first_name" class="form-control" placeholder="Prénom">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Nom</label>
+                                <input type="text" name="last_name" class="form-control" placeholder="Nom">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Téléphone</label>
+                                <input type="text" name="telephone" class="form-control" placeholder="Numéro de téléphone">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Mot de passe *</label>
+                                <div class="input-group">
+                                    <input type="password" name="password" id="addPassword" class="form-control" required>
+                                    <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('addPassword')">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Rôle</label>
+                        <select class="form-select" name="is_staff">
+                            <option value="false">Utilisateur</option>
+                            <option value="true">Administrateur</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-2"></i> Créer l'utilisateur
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modals pour chaque utilisateur -->
+{% for user in users %}
+<!-- Modal Modifier -->
+<div class="modal fade" id="editModal{{ user.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="{% url 'edit_user' user.id %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-pencil me-2"></i>
+                        Modifier l'utilisateur
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Nom d'utilisateur</label>
+                                <input type="text" name="username" class="form-control" value="{{ user.username }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" name="email" class="form-control" value="{{ user.email }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Prénom</label>
+                                <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Nom</label>
+                                <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Téléphone</label>
+                        <input type="text" name="telephone" class="form-control" value="{{ user.profile.telephone }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Nouveau mot de passe</label>
+                        <div class="input-group">
+                            <input type="password" name="password" id="editPassword{{ user.id }}" class="form-control" placeholder="Laisser vide pour ne pas changer">
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('editPassword{{ user.id }}')">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <small class="text-muted">Remplissez seulement si vous souhaitez changer le mot de passe</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Rôle</label>
+                        <select class="form-select" name="is_staff">
+                            <option value="false" {% if not user.is_staff %}selected{% endif %}>Utilisateur</option>
+                            <option value="true" {% if user.is_staff %}selected{% endif %}>Administrateur</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i> Enregistrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Supprimer -->
+<div class="modal fade" id="deleteModal{{ user.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-exclamation-triangle text-danger me-2"></i>
+                    Supprimer l'utilisateur
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-octagon-fill me-2"></i>
+                    Cette action est irréversible
+                </div>
+                <p>Êtes-vous sûr de vouloir supprimer l'utilisateur :</p>
+                <div class="card border-light mb-3">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="user-avatar-sm">
+                                {{ user.username|first|upper }}
+                            </div>
+                            <div>
+                                <h6 class="mb-1">{{ user.username }}</h6>
+                                <p class="mb-1 text-muted">{{ user.email }}</p>
+                                <small class="text-muted">
+                                    <i class="bi bi-person me-1"></i>
+                                    {% if user.is_staff %}
+                                        Administrateur
+                                    {% else %}
+                                        Utilisateur
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-muted small">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Toutes les données associées à cet utilisateur seront supprimées.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                <a href="{% url 'delete_user' user.id %}" class="btn btn-danger">
+                    <i class="bi bi-trash me-2"></i> Supprimer définitivement
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<style>
+
+        .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .page-title {
+        color: #1f2937;
+        font-weight: 600;
+        margin: 0;
+    }
+    
+
+    
+    /* Bouton d'ajout */
+    .btn-add-user {
+        background: linear-gradient(135deg, var(--success-color), #34d399);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+    }
+    
+    .btn-add-event:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(16, 185, 129, 0.4);
+    }
+    
+    .users-table-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        padding: 1.5rem;
+        border: 1px solid #e5e7eb;
+        margin-top: 1rem;
+    }
+    
+    .users-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .users-table thead {
+        background: linear-gradient(90deg, #667eea, #764ba2);
+    }
+    
+    .users-table th {
+        color: white;
+        font-weight: 500;
+        padding: 1rem 1.25rem;
+        text-align: left;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    
+    .users-table tbody tr {
+        border-bottom: 1px solid #f3f4f6;
+        transition: background-color 0.2s ease;
+    }
+    
+    .users-table tbody tr:hover {
+        background-color: #f9fafb;
+    }
+    
+    .users-table td {
+        padding: 1rem 1.25rem;
+        vertical-align: middle;
+    }
+    
+    /* Styles pour les cellules */
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    
+    .user-avatar-sm {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    
+    .user-details {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .user-name {
+        font-weight: 600;
+        color: #1f2937;
+        font-size: 0.95rem;
+    }
+    
+    .email-cell, .phone-cell {
+        display: flex;
+        align-items: center;
+        color: #4b5563;
+        font-size: 0.9rem;
+    }
+    
+    /* Badges de rôle */
+    .role-badge {
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+    }
+    
+    .role-admin {
+        background-color: #dbeafe;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+    }
+    
+    .role-user {
+        background-color: #f3f4f6;
+        color: #4b5563;
+        border: 1px solid #e5e7eb;
+    }
+    
+    /* Actions */
+    .actions-cell {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+    
+    .action-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        color: white;
+    }
+    
+
+      .icon-btn {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: #555; /* gris élégant comme votre code original */
+    transition: 0.2s ease;
+    padding: 4px;
+}
+
+.icon-btn:hover {
+    color: #000; /* gris plus foncé au survol */
+    transform: scale(1.15);
+}
+    
+    .icon-edit::before {
+    content: "\f4ca"; /* bi-pencil */
+    font-family: "bootstrap-icons";
+    }
+
+    .icon-delete::before {
+    content: "\f5de"; /* bi-trash */
+    font-family: "bootstrap-icons";
+     }
+    
+
+ 
+    
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #6b7280;
+    }
+    
+    .empty-icon {
+        margin-bottom: 1rem;
+    }
+    
+    /* Modal */
+    .modal-content {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .modal-header {
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        color: white;
+        border-radius: 12px 12px 0 0;
+        padding: 1.25rem 1.5rem;
+        border: none;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .users-table-container {
+            overflow-x: auto;
+        }
+        
+        .users-table {
+            min-width: 800px;
+        }
+        
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+    }
+</style>
+
+<script>
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const icon = input.parentNode.querySelector('i');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+    }
+}
+
+// Initialisation des tooltips
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof bootstrap !== 'undefined') {
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[title]'));
+        tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+            new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    }
+});
+</script>
+{% endblock %}

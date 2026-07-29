@@ -1,0 +1,599 @@
+{% extends "dashboard/base_dashboard.html" %} 
+
+{% block content %}
+<main class="main-content">
+    <div class="notifications-container">
+        <h2 class="page-title">Notifications</h2>
+        
+        <div class="notifications-header">
+            <div class="notifications-count">
+                Total : {{ notifications.paginator.count }} notification{{ notifications.paginator.count|pluralize:"s" }}
+            </div>
+            {% if notifications %}
+            <button class="btn mark-all-btn" id="markAllBtn">
+                <i class="bi bi-check-all me-1"></i>Tout marquer comme lu
+            </button>
+            {% endif %}
+        </div>
+        
+        <div class="table-wrapper">
+            <table class="notifications-table">
+                <thead>
+                    <tr>
+                        <th>Message</th>
+                        <th>Reçu le</th>
+                        <th>Statut</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for notif in notifications %}
+                    <tr data-id="{{ notif.id }}" class="{% if notif.is_read %}read{% endif %}">
+                        <td class="message-cell">{{ notif.message }}</td>
+                        <td>{{ notif.created_at|date:"d/m/Y H:i" }}</td>
+                        <td class="status-cell">
+                            <span class="status-badge {% if notif.is_read %}status-read{% else %}status-unread{% endif %}">
+                                {% if notif.is_read %}
+                                    <i class="bi bi-check-circle me-1"></i>Lu
+                                {% else %}
+                                    <i class="bi bi-circle me-1"></i>Non lu
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            {% if not notif.is_read %}
+                            <button class="mark-read-btn btn">
+                                <i class="bi bi-check me-1"></i>Marquer comme lu
+                            </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="empty-cell">
+                            <div class="empty-state">
+                                <i class="bi bi-bell" style="font-size: 3rem; color: #cbd5e1;"></i>
+                                <h4>Aucune notification</h4>
+                                <p>Vous n'avez aucune notification pour le moment</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+      
+        {% if notifications.paginator.num_pages > 1 %}
+        <div class="pagination-container">
+            <nav aria-label="Navigation des notifications">
+                <ul class="pagination">
+        
+                    {% if notifications.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ notifications.previous_page_number }}" aria-label="Précédent">
+                            <i class="bi bi-chevron-left"></i> Précédent
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            <i class="bi bi-chevron-left"></i> Précédent
+                        </span>
+                    </li>
+                    {% endif %}
+                    
+                  
+                    {% for num in notifications.paginator.page_range %}
+                        {% if num == notifications.number %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                        {% elif num > notifications.number|add:'-3' and num < notifications.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+            
+                    {% if notifications.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ notifications.next_page_number }}" aria-label="Suivant">
+                            Suivant <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            Suivant <i class="bi bi-chevron-right"></i>
+                        </span>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            
+            <div class="pagination-info">
+                Page {{ notifications.number }} sur {{ notifications.paginator.num_pages }}
+                ({{ notifications.paginator.count }} notifications)
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</main>
+
+<style>
+
+.main-content {
+    margin-top: 70px;
+    margin-left: 250px;
+    padding: 2rem;
+    min-height: calc(100vh - 70px);
+    background-color: #f8fafc;
+    display: flex;
+    justify-content: center; 
+    align-items: flex-start; 
+}
+
+.notifications-container {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    padding: 2rem;
+    border: 1px solid #e5e7eb;
+    width: 120%;
+    max-width: 1000px; 
+   margin-left: -300px;
+   margin-top: -50px;
+}
+
+
+.table-wrapper {
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+}
+
+.page-title {
+    color: #1f2937;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.notifications-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.notifications-count {
+    font-size: 0.95rem;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.mark-all-btn {
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+}
+
+.mark-all-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+}
+
+
+.notifications-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+.notifications-table thead {
+    background: linear-gradient(90deg, #667eea, #764ba2);
+}
+
+.notifications-table th {
+    color: white;
+    font-weight: 500;
+    padding: 1rem 1.25rem;
+    text-align: left;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+}
+
+.notifications-table tbody tr {
+    border-bottom: 1px solid #f3f4f6;
+    transition: background-color 0.2s ease;
+}
+
+.notifications-table tbody tr:hover {
+    background-color: #f9fafb;
+}
+
+.notifications-table td {
+    padding: 1rem 1.25rem;
+    vertical-align: middle;
+    white-space: normal; 
+}
+
+.notifications-table tr.read {
+    opacity: 0.7;
+}
+
+.message-cell {
+    max-width: 400px;
+    word-wrap: break-word;
+    color: #4b5563;
+    min-width: 250px;
+}
+
+.status-badge {
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.status-read {
+    background-color: #d1fae5;
+    color: #10b981;
+    border: 1px solid #a7f3d0;
+}
+
+.status-unread {
+    background-color: #fef3c7;
+    color: #f59e0b;
+    border: 1px solid #fde68a;
+}
+
+.mark-read-btn {
+    background-color: #3b82f6;
+    color: white;
+    border: none;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.mark-read-btn:hover {
+    background-color: #2563eb;
+    transform: translateY(-1px);
+}
+
+.empty-cell {
+    text-align: center;
+    padding: 3rem 1rem !important;
+}
+
+.empty-state {
+    color: #6b7280;
+}
+
+
+.pagination-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+.pagination {
+    margin-bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+}
+
+.pagination .page-link {
+    color: #667eea;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    min-width: 40px;
+    text-align: center;
+    padding: 0.5rem 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.pagination .page-item.active .page-link {
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    border-color: #667eea;
+    color: white;
+}
+
+.pagination .page-item.disabled .page-link {
+    color: #9ca3af;
+    background-color: #f3f4f6;
+    cursor: not-allowed;
+}
+
+.pagination .page-item:not(.disabled) .page-link:hover {
+    background-color: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+.pagination-info {
+    font-size: 0.9rem;
+    color: #6b7280;
+    font-weight: 500;
+    text-align: center;
+}
+
+@media (max-width: 992px) {
+    .main-content {
+        margin-left: 0;
+        padding: 1rem;
+    }
+    
+    .notifications-container {
+        padding: 1.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .notifications-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .mark-all-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .pagination {
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .pagination .page-link {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .message-cell {
+        max-width: 200px;
+    }
+}
+
+@media (max-width: 576px) {
+    .notifications-container {
+        padding: 1rem;
+    }
+    
+    .notifications-table th,
+    .notifications-table td {
+        padding: 0.75rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+ 
+    const buttons = document.querySelectorAll('.mark-read-btn');
+    
+    buttons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const row = btn.closest('tr');
+            const notifId = row.dataset.id;
+            
+  
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="bi bi-arrow-clockwise spin me-1"></i>';
+            btn.disabled = true;
+            
+            fetch("{% url 'mark_notification_read' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ id: notifId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+             
+                    row.classList.add('read');
+                    
+              
+                    const statusCell = row.querySelector('.status-badge');
+                    statusCell.className = 'status-badge status-read';
+                    statusCell.innerHTML = '<i class="bi bi-check-circle me-1"></i>Lu';
+                    
+                    
+                    btn.remove();
+                    
+                  
+                    updateNotificationCount();
+                    
+                   
+                    const countElement = document.querySelector('.notifications-count');
+                    if (countElement) {
+                        const currentCount = parseInt(countElement.textContent.match(/\d+/)[0]);
+                        if (currentCount > 0) {
+                            countElement.textContent = countElement.textContent.replace(
+                                currentCount, 
+                                currentCount - 1
+                            );
+                        }
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+        });
+    });
+    
+   
+    const markAllBtn = document.getElementById('markAllBtn');
+    if (markAllBtn) {
+        markAllBtn.addEventListener('click', function() {
+            if (!confirm('Voulez-vous vraiment marquer toutes les notifications comme lues ?')) {
+                return;
+            }
+            
+    
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="bi bi-arrow-clockwise spin me-1"></i>Traitement...';
+            this.disabled = true;
+            
+            fetch('/notifications/mark-all-read/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                   
+                    document.querySelectorAll('.notifications-table tbody tr').forEach(row => {
+                        row.classList.add('read');
+                        
+                
+                        const statusCell = row.querySelector('.status-badge');
+                        if (statusCell) {
+                            statusCell.className = 'status-badge status-read';
+                            statusCell.innerHTML = '<i class="bi bi-check-circle me-1"></i>Lu';
+                        }
+                        
+                   
+                        const markBtn = row.querySelector('.mark-read-btn');
+                        if (markBtn) {
+                            markBtn.remove();
+                        }
+                    });
+                    
+                   
+                    const countElement = document.querySelector('.notifications-count');
+                    if (countElement) {
+                        countElement.textContent = 'Total : 0 notification';
+                    }
+                    
+                  
+                    updateNotificationCount();
+                    
+            
+                    showToast(data.message || 'Toutes les notifications ont été marquées comme lues', 'success');
+                } else {
+                    showToast('Erreur : ' + (data.error || 'Action échouée'), 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Erreur de connexion', 'error');
+            })
+            .finally(() => {
+               
+                this.innerHTML = originalText;
+                this.disabled = false;
+            });
+        });
+    }
+    
+  
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+  
+    function updateNotificationCount() {
+  
+        const badge = document.querySelector('.notification-badge');
+        if (badge) {
+            badge.remove();
+        }
+    }
+    
+
+    function showToast(message, type = 'info') {
+        const toastId = 'toast-' + Date.now();
+        const toastHtml = `
+            <div id="${toastId}" class="toast align-items-center text-bg-${type === 'success' ? 'success' : type === 'error' ? 'danger' : 'info'} border-0 position-fixed bottom-0 end-0 m-3" style="z-index: 9999;">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="bi ${type === 'success' ? 'bi-check-circle' : type === 'error' ? 'bi-exclamation-circle' : 'bi-info-circle'} me-2"></i>
+                        ${message}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', toastHtml);
+        
+        const toastElement = document.getElementById(toastId);
+        const toast = new bootstrap.Toast(toastElement, {
+            autohide: true,
+            delay: 3000
+        });
+        toast.show();
+        
+        toastElement.addEventListener('hidden.bs.toast', function () {
+            this.remove();
+        });
+    }
+    
+   
+    const style = document.createElement('style');
+    style.textContent = `
+        .bi-arrow-clockwise.spin {
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    `;
+    document.head.appendChild(style);
+});
+</script>
+{% endblock %}

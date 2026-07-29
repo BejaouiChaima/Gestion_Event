@@ -1,0 +1,584 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}Tableau de bord Utilisateur{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+   
+    
+       <div class="page-header">
+        <h1 class="page-title">Événements disponibles</h1>
+    
+         <p class="text-muted mb-2">Découvrez et participez aux événements qui vous intéressent</p>
+        <div class="header-stats">
+            
+            <span class="stats-badge">
+                <i class="bi bi-calendar-check me-1"></i>
+                {{ events|length }} événement{{ events|length|pluralize:"s" }}
+            </span>
+        </div>
+    
+    </div>
+ 
+
+    {% if events %}
+    <div class="row g-4">
+        {% for event in events %}
+        <div class="col-xl-4 col-lg-6">
+            <div class="event-card card border-0 shadow-lg-hover h-100 overflow-hidden transition-all"
+                 data-event-id="{{ event.id }}">
+             
+                <div class="event-card-header position-relative" 
+                     style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); height: 80px; ">
+                  
+                  
+                    
+                 
+                    <div class="position-absolute bottom-3 start-3 text-white" style="margin-left: 20px;margin-top: 5px;">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-calendar3 me-2 fs-5"></i>
+                            <span class="fw-semibold">{{ event.date|date:"d/m/Y" }}</span>
+                        </div>
+                        <div class="text-white-50 small">
+                            <i class="bi bi-clock me-1"></i>{{ event.date|date:"H:i" }}
+                        </div>
+                    </div>
+                </div>
+
+             
+                <div class="card-body p-4 d-flex flex-column " style="height: 380px; ">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h3 class="h5 fw-bold text-dark mb-0 flex-grow-1">{{ event.title }}</h3>
+                        
+                    </div>
+                    
+                    <p class="card-text text-secondary mb-4 flex-grow-1">
+                        {{ event.description|truncatechars:150 }}
+                    </p>
+                    
+                
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <div class="metric-box">
+                                <div class="metric-icon bg-primary-subtle">
+                                    <i class="bi bi-people text-primary"></i>
+                                </div>
+                                <div class="metric-content">
+                                    <div class="metric-value">
+                                        {% if event.capacity %}
+                                        {{ event.available_places }}/{{ event.capacity }}
+                                        {% else %}
+                                        Illimité
+                                        {% endif %}
+                                    </div>
+                                    <div class="metric-label">Places</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="metric-box">
+                                <div class="metric-icon bg-warning-subtle">
+                                    <i class="bi bi-geo-alt text-warning"></i>
+                                </div>
+                                <div class="metric-content">
+                                    <div class="metric-value">{{ event.location|truncatechars:15 }}</div>
+                                    <div class="metric-label">Lieu</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                  
+                    <button class="btn btn-primary btn-lg d-flex " style="height: 50px;"
+                            data-bs-toggle="modal" 
+                            data-bs-target="#confirmModal"
+                            data-event-id="{{ event.id }}"
+                            data-event-title="{{ event.title }}">
+                        <i class="bi bi-plus-circle"></i>
+                      <p style="font-size:medium; margin-left: 10px;">  Participer</p>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+
+    
+    {% else %}
+   
+    <div class="text-center py-10">
+        <div class="empty-state-icon mb-4">
+            <i class="bi bi-calendar-x" style="font-size: 5rem; color: #e5e7eb;"></i>
+        </div>
+        <h3 class="h4 text-muted mb-3">Aucun événement disponible</h3>
+        <p class="text-muted mb-4">Revenez plus tard pour découvrir de nouveaux événements.</p>
+        <button class="btn btn-outline-primary">
+            <i class="bi bi-bell me-2"></i>M'alerter des nouveaux événements
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+          
+            <div class="modal-header border-0 pb-0 pt-4 px-4">
+                <div class="modal-icon d-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-3" style="width: 60px; height: 60px;">
+                    <i class="bi bi-calendar-check fs-3"></i>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            
+           
+            <div class="modal-body px-4 py-0">
+                <h3 class="h4 fw-bold mb-3">Confirmer votre participation</h3>
+                <p class="text-secondary mb-4" id="">
+                    Souhaitez-vous participer à cet événement ?
+                </p>
+                
+             
+            </div>
+            
+
+            <div class="modal-footer border-0 pt-0 pb-4 px-4">
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-2"></i>Annuler
+                </button>
+                <button type="button" id="confirmBtn" class="btn btn-primary px-4">
+                    <i class="bi bi-check-lg me-2"></i>Confirmer la participation
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extrascripts %}
+<style>
+
+    :root {
+        --primary-gradient: linear-gradient(135deg, #dadce7 0%, #a25f4b 100%);
+        --success-gradient: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+        --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.08);
+        --shadow-lg-hover: 0 20px 40px rgba(0, 0, 0, 0.12);
+    }
+
+    .text-gradient {
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+
+    .transition-all {
+        transition: all 0.3s ease;
+    }
+
+    .event-card {
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid #e9ecef;
+        background: white;
+    }
+
+        .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .page-title {
+        color: #1f2937;
+        font-weight: 600;
+        margin: 0;
+    }
+    
+
+    
+    .header-stats {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .stats-badge {
+        background: linear-gradient(135deg, #10b981, #34d399);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+    }
+    .event-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-lg-hover);
+        border-color: #dbeafe;
+    }
+
+    .event-card-header {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .event-card-header::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.3), transparent 40%);
+    }
+
+
+    .filter-chip {
+        padding: 0.5rem 1.25rem;
+        border-radius: 50px;
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        color: #6c757d;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .filter-chip:hover {
+        background-color: #e9ecef;
+        border-color: #dee2e6;
+    }
+
+    .filter-chip.active {
+        background: var(--primary-gradient);
+        color: white;
+        border-color: transparent;
+    }
+
+
+    .metric-box {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .metric-box:hover {
+        background: #e9ecef;
+        transform: translateX(4px);
+    }
+
+    .metric-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+
+    .metric-content {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .metric-value {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #212529;
+    }
+
+    .metric-label {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+
+
+    .btn-primary {
+        background:rgb(231, 230, 230);
+        color: black;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        width: 40%;
+        margin-left: 140px;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-outline-primary {
+        border-width: 2px;
+        font-weight: 500;
+    }
+
+
+    .modal-content {
+        border-radius: 20px;
+        border: none;
+    }
+
+    .modal-header .modal-icon {
+        margin: 0 auto;
+        transform: translateY(-50%);
+    }
+
+    .confirmation-details {
+        border-left: 4px solid #667eea;
+    }
+
+
+    .pagination .page-item .page-link {
+        border-radius: 10px;
+        margin: 0 4px;
+        border: none;
+        color: #6c757d;
+        min-width: 40px;
+        text-align: center;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: var(--primary-gradient);
+        color: white;
+    }
+
+    .pagination .page-item:not(.active) .page-link:hover {
+        background-color: #f8f9fa;
+    }
+
+    .empty-state-icon {
+        opacity: 0.6;
+    }
+
+   
+    @media (max-width: 768px) {
+        .d-flex.justify-content-between {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        
+        .filter-chip {
+            padding: 0.4rem 1rem;
+            font-size: 0.85rem;
+        }
+        
+        .metric-box {
+            padding: 10px;
+        }
+        
+        .modal-footer {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .modal-footer .btn {
+            width: 100%;
+        }
+
+          .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+    }
+ 
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .event-card {
+        animation: fadeInUp 0.5s ease-out forwards;
+        opacity: 0;
+    }
+
+    .event-card:nth-child(1) { animation-delay: 0.1s; }
+    .event-card:nth-child(2) { animation-delay: 0.2s; }
+    .event-card:nth-child(3) { animation-delay: 0.3s; }
+    .event-card:nth-child(4) { animation-delay: 0.4s; }
+    .event-card:nth-child(5) { animation-delay: 0.5s; }
+    .event-card:nth-child(6) { animation-delay: 0.6s; }
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    let eventId = null;
+    let eventTitle = null;
+
+    const modal = document.getElementById('confirmModal');
+    const modalText = document.getElementById('modal-text');
+    
+
+    modal.addEventListener('show.bs.modal', function (e) {
+        const button = e.relatedTarget;
+        eventId = button.getAttribute('data-event-id');
+        eventTitle = button.getAttribute('data-event-title');
+    
+        modalText.innerHTML = `
+            <span class="fw-semibold text-dark">"${eventTitle}"</span>
+            <br><br>
+            <span class="text-secondary">Êtes-vous sûr de vouloir participer à cet événement ?</span>
+        `;
+    });
+
+  
+    document.getElementById('confirmBtn').addEventListener('click', function () {
+        const btn = this;
+        const originalText = btn.innerHTML;
+        
+   
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Traitement...';
+        btn.disabled = true;
+        
+
+        fetch(`/participer/confirmer/${eventId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+          
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            
+            if (data.success) {
+             
+                showNotification('success', data.message);
+                const modalInstance = bootstrap.Modal.getInstance(modal);
+                modalInstance.hide();
+                
+               
+                
+            } else {
+           
+                showNotification('error', data.message || 'Une erreur est survenue');
+            }
+        })
+        .catch(error => {
+          
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            showNotification('error', 'Erreur de connexion');
+        });
+    });
+
+
+    function showNotification(type, message) {
+    
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i class="bi ${type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'} me-3 fs-5"></i>
+                <div>${message}</div>
+            </div>
+            <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+        `;
+        
+     
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-width: 300px;
+            max-width: 400px;
+            animation: slideInRight 0.3s ease-out forwards;
+            
+        `;
+        
+        document.body.appendChild(notification);
+        
+      
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.style.animation = 'slideOutRight 0.3s ease-out forwards';
+                setTimeout(() => notification.remove(), 300);
+            }
+        }, 5000);
+    }
+
+   
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+
+  
+    document.querySelectorAll('.event-card').forEach(card => {
+        card.addEventListener('mouseenter', () => {
+            card.style.transform = 'translateY(-8px)';
+        });
+        
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = 'translateY(0)';
+        });
+    });
+
+
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.addEventListener('click', function() {
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            
+           
+            console.log('Filtre activé:', this.textContent);
+        });
+    });
+});
+</script>
+{% endblock %}

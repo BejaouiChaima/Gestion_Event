@@ -1,0 +1,644 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}Tableau de bord Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-color: #667eea;
+        --secondary-color: #764ba2;
+        --success-color: #10b981;
+        --info-color: #3b82f6;
+        --warning-color: #f59e0b;
+        --danger-color: #ef4444;
+        --dark-color: #1f2937;
+        --light-color: #f9fafb;
+        --gray-color: #9ca3af;
+        --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        --card-shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        --transition: all 0.3s ease;
+    }
+    
+    .dashboard-title {
+        color: var(--dark-color);
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e5e7eb;
+        position: relative;
+    }
+    
+
+    
+   
+    .stats-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: var(--card-shadow);
+        transition: var(--transition);
+        border: 1px solid #f3f4f6;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--card-shadow-hover);
+    }
+    
+    .stats-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+    }
+    
+    .stats-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+        font-size: 24px;
+        color: white;
+    }
+    
+    .stats-icon.users {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    }
+    
+    .stats-icon.events {
+        background: linear-gradient(135deg, var(--success-color), #34d399);
+    }
+    
+    .stats-icon.participations {
+        background: linear-gradient(135deg, var(--info-color), #60a5fa);
+    }
+    
+    .stats-icon.cancellations {
+        background: linear-gradient(135deg, var(--danger-color), #f87171);
+    }
+    
+    .stats-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--dark-color);
+        margin-bottom: 0.25rem;
+        line-height: 1;
+    }
+    
+    .stats-label {
+        font-size: 0.875rem;
+        color: var(--gray-color);
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stats-trend {
+        font-size: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    
+    .stats-trend.positive {
+        color: var(--success-color);
+    }
+    
+    .stats-trend.negative {
+        color: var(--danger-color);
+    }
+    
+
+    .charts-section {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: var(--card-shadow);
+        border: 1px solid #f3f4f6;
+        margin-top: 2rem;
+    }
+    
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--dark-color);
+        margin: 0;
+    }
+    
+ 
+    .charts-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1rem;
+    }
+    
+    .chart-wrapper {
+        background: white;
+        border-radius: 12px;
+        padding: 1.25rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        border: 1px solid #f1f5f9;
+        transition: var(--transition);
+    }
+    
+    .chart-wrapper:hover {
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+    }
+    
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .chart-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--dark-color);
+        margin: 0;
+    }
+    
+    .chart-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .chart-btn {
+        background: #f3f4f6;
+        border: none;
+        border-radius: 6px;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--gray-color);
+        font-size: 0.875rem;
+        transition: var(--transition);
+        cursor: pointer;
+    }
+    
+    .chart-btn:hover {
+        background: #e5e7eb;
+        color: var(--dark-color);
+    }
+    
+    .chart-container {
+        height: 300px;
+        position: relative;
+    }
+    
+
+    .recent-section {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: var(--card-shadow);
+        border: 1px solid #f3f4f6;
+        margin-top: 2rem;
+    }
+    
+    .recent-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    
+    .recent-table th {
+        text-align: left;
+        padding: 0.75rem 1rem;
+        font-weight: 600;
+        color: var(--dark-color);
+        border-bottom: 2px solid #e5e7eb;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    
+    .recent-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #f3f4f6;
+        color: #4b5563;
+        font-size: 0.875rem;
+    }
+    
+    .recent-table tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .recent-table tr:hover td {
+        background-color: #f9fafb;
+    }
+    
+    .badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    
+    .badge-success {
+        background-color: #d1fae5;
+        color: var(--success-color);
+    }
+    
+    .badge-warning {
+        background-color: #fef3c7;
+        color: var(--warning-color);
+    }
+    
+    .badge-danger {
+        background-color: #fee2e2;
+        color: var(--danger-color);
+    }
+    
+  
+    @media (max-width: 768px) {
+        .charts-container {
+            grid-template-columns: 1fr;
+        }
+        
+        .chart-wrapper {
+            padding: 1rem;
+        }
+        
+        .stats-card {
+            padding: 1.25rem;
+        }
+        
+        .stats-number {
+            font-size: 1.75rem;
+        }
+    }
+    
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .stats-card, .charts-section, .recent-section {
+        animation: fadeInUp 0.5s ease-out forwards;
+    }
+    
+    .stats-card:nth-child(2) { animation-delay: 0.1s; }
+    .stats-card:nth-child(3) { animation-delay: 0.2s; }
+    .stats-card:nth-child(4) { animation-delay: 0.3s; }
+    .charts-section { animation-delay: 0.4s; }
+    .recent-section { animation-delay: 0.5s; }
+    
+   
+    .custom-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        justify-content: center;
+        margin-top: 1rem;
+    }
+    
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-size: 0.75rem;
+    }
+    
+    .legend-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 2px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="dashboard-title">Tableau de bord Administrateur</h1>
+    
+
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-lg-6 col-md-6">
+            <div class="stats-card">
+                <div class="stats-icon users">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stats-number">{{ total_users }}</div>
+                <div class="stats-label">Total Utilisateurs</div>
+               
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-lg-6 col-md-6">
+            <div class="stats-card">
+                <div class="stats-icon events">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="stats-number">{{ total_events }}</div>
+                <div class="stats-label">Événements créés</div>
+               
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-lg-6 col-md-6">
+            <div class="stats-card">
+                <div class="stats-icon participations">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="stats-number">{{ total_participations }}</div>
+                <div class="stats-label">Participations totales</div>
+               
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-lg-6 col-md-6">
+            <div class="stats-card">
+                <div class="stats-icon cancellations">
+                    <i class="fas fa-user-times"></i>
+                </div>
+                <div class="stats-number">{{ total_cancellations }}</div>
+                <div class="stats-label">Annulations totales</div>
+               
+            </div>
+        </div>
+    </div>
+    
+  
+    <div class="charts-section">
+        <div class="section-header">
+            <h2 class="section-title">Statistiques des événements</h2>
+            <div class="chart-actions">
+                <button class="chart-btn" id="exportChartBtn" title="Exporter">
+                    <i class="fas fa-download"></i>
+                </button>
+                <button class="chart-btn" id="refreshChartBtn" title="Actualiser">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="charts-container">
+      
+            <div class="chart-wrapper">
+                <div class="chart-header">
+                    <h3 class="chart-title">Répartition des participations</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="eventsPieChart"></canvas>
+                </div>
+                <div class="custom-legend" id="pieLegend"></div>
+            </div>
+            
+         
+            <div class="chart-wrapper">
+                <div class="chart-header">
+                    <h3 class="chart-title">Top 5 des événements</h3>
+                    <select class="form-select form-select-sm" style="width: auto;" id="topEventsFilter">
+                        <option value="2">Top 2</option>
+                        <option value="4">Top 4</option>
+                        <option value="6">Top 6</option>
+                    </select>
+                </div>
+                <div class="chart-container">
+                    <canvas id="topEventsBarChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+   
+
+
+{{ event_names_json|json_script:"event-names" }}
+{{ participations_json|json_script:"event-participations" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const parseJSONSafe = (id) => {
+        let txt = document.getElementById(id).textContent;
+        if (typeof txt === "string" && txt.startsWith('"') && txt.endsWith('"')) {
+            txt = txt.slice(1,-1).replace(/\\"/g, '"');
+        }
+        return JSON.parse(txt);
+    };
+
+    const eventNames = parseJSONSafe('event-names');
+    const participations = parseJSONSafe('event-participations');
+    
+
+    const chartColors = [
+        'rgba(102, 126, 234, 0.8)',
+        'rgba(118, 75, 162, 0.8)',
+        'rgba(16, 185, 129, 0.8)',
+        'rgba(245, 158, 11, 0.8)',
+        'rgba(239, 68, 68, 0.8)',
+        'rgba(59, 130, 246, 0.8)',
+        'rgba(139, 92, 246, 0.8)',
+        'rgba(236, 72, 153, 0.8)',
+    ];
+    
+
+    const pieCtx = document.getElementById('eventsPieChart').getContext('2d');
+    const pieChart = new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+            labels: eventNames,
+            datasets: [{
+                data: participations,
+                backgroundColor: chartColors,
+                borderColor: 'white',
+                borderWidth: 2,
+                hoverBorderWidth: 3,
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '65%',
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percentage = Math.round((context.raw / total) * 100);
+                            label += context.raw + ' (' + percentage + '%)';
+                            return label;
+                        }
+                    }
+                }
+            }
+        }
+    });
+    
+
+    function createPieLegend() {
+        const legendContainer = document.getElementById('pieLegend');
+        legendContainer.innerHTML = '';
+        
+        pieChart.data.labels.forEach((label, i) => {
+            const legendItem = document.createElement('div');
+            legendItem.className = 'legend-item';
+            
+            const colorBox = document.createElement('div');
+            colorBox.className = 'legend-color';
+            colorBox.style.backgroundColor = pieChart.data.datasets[0].backgroundColor[i];
+            
+            const textSpan = document.createElement('span');
+            const total = pieChart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+            const percentage = Math.round((pieChart.data.datasets[0].data[i] / total) * 100);
+            textSpan.textContent = `${label}: ${pieChart.data.datasets[0].data[i]} (${percentage}%)`;
+            
+            legendItem.appendChild(colorBox);
+            legendItem.appendChild(textSpan);
+            legendContainer.appendChild(legendItem);
+        });
+    }
+    
+  
+    function updateTopEventsChart(limit = 5) {
+     
+        const topIndices = participations
+            .map((val, idx) => [val, idx])
+            .sort((a, b) => b[0] - a[0])
+            .slice(0, limit)
+            .map(pair => pair[1]);
+        
+        const topEventNames = topIndices.map(i => eventNames[i]);
+        const topParticipations = topIndices.map(i => participations[i]);
+        
+    
+        if (window.barChart) {
+            window.barChart.destroy();
+        }
+        
+     
+        const barCtx = document.getElementById('topEventsBarChart').getContext('2d');
+        window.barChart = new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: topEventNames,
+                datasets: [{
+                    label: 'Nombre de participations',
+                    data: topParticipations,
+                    backgroundColor: chartColors.slice(0, limit),
+                    borderColor: chartColors.map(color => color.replace('0.8', '1')),
+                    borderWidth: 1,
+                    borderRadius: 6,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.dataset.label}: ${context.raw}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        },
+                        ticks: {
+                            precision: 0
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+  
+    createPieLegend();
+    updateTopEventsChart(5);
+    
+   
+    document.getElementById('topEventsFilter').addEventListener('change', function(e) {
+        updateTopEventsChart(parseInt(e.target.value));
+    });
+    
+
+    document.getElementById('refreshChartBtn').addEventListener('click', function() {
+   
+        this.classList.add('fa-spin');
+        setTimeout(() => {
+            this.classList.remove('fa-spin');
+
+        }, 1000);
+    });
+    
+ 
+    document.getElementById('exportChartBtn').addEventListener('click', function() {
+    
+        const toast = document.createElement('div');
+        toast.className = 'position-fixed bottom-0 end-0 m-3 p-3 bg-success text-white rounded';
+        toast.textContent = 'Exportation démarrée...';
+        toast.style.zIndex = '1050';
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.remove();
+        }, 3000);
+    });
+    
+  
+    document.querySelectorAll('.stats-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-8px)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+});
+</script>
+{% endblock %}
